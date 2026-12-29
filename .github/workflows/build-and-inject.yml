@@ -1,0 +1,99 @@
+name: Build, Test & Package PageFineCover
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      ipa_url:
+        description: "Optional temporary HTTPS URL to your own decrypted host IPA (leave empty for dylib + standalone IPA only)"
+        required: false
+        type: string
+      app_display_name:
+        description: "Home screen display name for the patched IPA"
+        required: false
+        default: "PageFine"
+        type: string
+      bundle_id:
+        description: "Optional new CFBundleIdentifier for your developer certificate"
+        required: false
+        default: ""
+        type: string
+      strip_plugins:
+        description: "Strip PlugIns/ app extensions for cleaner single-cert signing in FlareStore"
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  unit-and-build:
+    name: Unit Tests, Dylib & Standalone IPA
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Swift unit tests (CoverCore)
+        run: swift test
+
+      - name: Build arm64 iOS dylib & standalone unsigned IPA
+        run: |
+          chmod +x Scripts/*.sh
+          ./Scripts/build_standalone_ipa.sh
+
+      - name: Upload PageFineCover.dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PageFineCover-dylib
+          path: build/PageFineCover.dylib
+
+      - name: Upload standalone unsigned PageFine.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: PageFine-Standalone-IPA
+          path: dist/PageFine-Standalone.ipa
+
+      - name: Inject into decrypted host IPA (manual dispatch only)
+        if: github.event_name == 'workflow_dispatch' && inputs.ipa_url != ''
+        env:
+          IPA_URL: ${{ inputs.ipa_url }}
+          APP_DISPLAY_NAME: ${{ inputs.app_display_name }}
+          NEW_BUNDLE_ID: ${{ inputs.bundle_id }}
+          STRIP_PLUGINS: ${{ inputs.strip_plugins && '1' || '0' }}
+          ICON_PATH: ${{ hashFiles('Assets/icon-1024.png') != '' && 'Assets/icon-1024.png' || '' }}
+        run: |
+          mkdir -p dist
+          curl -fSL "$IPA_URL" -o dist/input.ipa
+          ./Scripts/inject_ipa.sh dist/input.ipa dist/PageFine-Patched.ipa
+          rm -f dist/input.ipa
+
+      - name: Upload patched unsigned host IPA (ready for FlareStore)
+        if: github.event_name == 'workflow_dispatch' && inputs.ipa_url != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: PageFine-Patched-IPA
+          path: dist/PageFine-Patched.ipa
+          retention-days: 3
+
+  simulator-test:
+    name: iOS Simulator Smoke Test
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run iOS Simulator launch & lifecycle test
+        run: |
+          chmod +x Scripts/*.sh
+          ./Scripts/test_ios_simulator.sh
+
+      - name: Upload Simulator screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOS-Simulator-Screenshots
+          path: build/simulator-*.png
+          if-no-files-found: ignore

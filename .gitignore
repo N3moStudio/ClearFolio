@@ -1,0 +1,6 @@
+.build/
+build/
+dist/
+*.ipa
+*.dylib
+.DS_Store
