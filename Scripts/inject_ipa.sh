@@ -4,9 +4,9 @@ set -euo pipefail
 if [[ $# -lt 2 ]]; then
   echo "Usage: $0 <input.ipa> <output.ipa>"
   echo "Optional env vars:"
-  echo "  DYLIB_PATH=./build/PageFineCover.dylib"
-  echo "  APP_DISPLAY_NAME=PageFine"
-  echo "  NEW_BUNDLE_ID=com.example.pagefine"
+  echo "  DYLIB_PATH=./build/ClearFolio.dylib"
+  echo "  APP_DISPLAY_NAME=ClearFolio"
+  echo "  NEW_BUNDLE_ID=com.example.clearfolio"
   echo "  ICON_PATH=/path/to/icon-1024.png"
   echo "  STRIP_PLUGINS=0|1"
   exit 1
@@ -15,8 +15,8 @@ fi
 INPUT_IPA="$1"
 OUTPUT_IPA="$2"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DYLIB_PATH="${DYLIB_PATH:-$ROOT_DIR/build/PageFineCover.dylib}"
-APP_DISPLAY_NAME="${APP_DISPLAY_NAME:-PageFine}"
+DYLIB_PATH="${DYLIB_PATH:-$ROOT_DIR/build/ClearFolio.dylib}"
+APP_DISPLAY_NAME="${APP_DISPLAY_NAME:-ClearFolio}"
 NEW_BUNDLE_ID="${NEW_BUNDLE_ID:-}"
 ICON_PATH="${ICON_PATH:-}"
 STRIP_PLUGINS="${STRIP_PLUGINS:-0}"
@@ -85,7 +85,7 @@ ensure_plist_string() {
   fi
 }
 
-# Rebrand display name to match the PageFine decoy.
+# Rebrand display name to match the ClearFolio decoy.
 set_plist_string "CFBundleDisplayName" "$APP_DISPLAY_NAME"
 set_plist_string "CFBundleName" "$APP_DISPLAY_NAME"
 
@@ -95,30 +95,30 @@ if [[ -n "$NEW_BUNDLE_ID" ]]; then
 fi
 
 # Ensure scanner/export permission descriptions exist without clobbering host strings.
-ensure_plist_string "NSCameraUsageDescription" "PageFine uses the camera to scan paper documents into PDFs."
-ensure_plist_string "NSPhotoLibraryUsageDescription" "PageFine accesses your library to import images as PDFs."
-ensure_plist_string "NSPhotoLibraryAddUsageDescription" "PageFine saves exported scans when requested."
+ensure_plist_string "NSCameraUsageDescription" "ClearFolio uses the camera to scan paper documents into PDFs."
+ensure_plist_string "NSPhotoLibraryUsageDescription" "ClearFolio accesses your library to import images as PDFs."
+ensure_plist_string "NSPhotoLibraryAddUsageDescription" "ClearFolio saves exported scans when requested."
 
 # Optional app icon override from a 1024x1024 PNG.
 if [[ -n "$ICON_PATH" && -f "$ICON_PATH" ]]; then
   echo "Replacing app icon from $ICON_PATH..."
-  sips -z 120 120 "$ICON_PATH" --out "$APP_DIR/PageFineIcon60x60@2x.png" >/dev/null
-  sips -z 180 180 "$ICON_PATH" --out "$APP_DIR/PageFineIcon60x60@3x.png" >/dev/null
-  sips -z 152 152 "$ICON_PATH" --out "$APP_DIR/PageFineIcon76x76@2x~ipad.png" >/dev/null
+  sips -z 120 120 "$ICON_PATH" --out "$APP_DIR/ClearFolioIcon60x60@2x.png" >/dev/null
+  sips -z 180 180 "$ICON_PATH" --out "$APP_DIR/ClearFolioIcon60x60@3x.png" >/dev/null
+  sips -z 152 152 "$ICON_PATH" --out "$APP_DIR/ClearFolioIcon76x76@2x~ipad.png" >/dev/null
 
   /usr/libexec/PlistBuddy -c "Delete :CFBundleIcons" "$PLIST" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c "Add :CFBundleIcons dict" "$PLIST"
   /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon dict" "$PLIST"
   /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles array" "$PLIST"
-  /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 string PageFineIcon60x60" "$PLIST"
+  /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 string ClearFolioIcon60x60" "$PLIST"
   /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:UIPrerenderedIcon bool false" "$PLIST"
 
   /usr/libexec/PlistBuddy -c "Delete :CFBundleIcons~ipad" "$PLIST" >/dev/null 2>&1 || true
   /usr/libexec/PlistBuddy -c "Add :CFBundleIcons~ipad dict" "$PLIST"
   /usr/libexec/PlistBuddy -c "Add :CFBundleIcons~ipad:CFBundlePrimaryIcon dict" "$PLIST"
   /usr/libexec/PlistBuddy -c "Add :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconFiles array" "$PLIST"
-  /usr/libexec/PlistBuddy -c "Add :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconFiles:0 string PageFineIcon60x60" "$PLIST"
-  /usr/libexec/PlistBuddy -c "Add :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconFiles:1 string PageFineIcon76x76" "$PLIST"
+  /usr/libexec/PlistBuddy -c "Add :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconFiles:0 string ClearFolioIcon60x60" "$PLIST"
+  /usr/libexec/PlistBuddy -c "Add :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconFiles:1 string ClearFolioIcon76x76" "$PLIST"
 fi
 
 if [[ "$STRIP_PLUGINS" == "1" && -d "$APP_DIR/PlugIns" ]]; then

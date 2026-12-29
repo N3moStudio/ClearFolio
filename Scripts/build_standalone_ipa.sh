@@ -5,10 +5,10 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="${DIST_DIR:-$ROOT_DIR/dist}"
 BUILD_DIR="${BUILD_DIR:-$ROOT_DIR/build}"
 MIN_IOS="${MIN_IOS:-15.0}"
-BUNDLE_ID="${BUNDLE_ID:-com.pagefine.preview}"
-APP_NAME="${APP_NAME:-PageFine}"
-RAW_IPA="$BUILD_DIR/PageFine-RawHost.ipa"
-OUT_IPA="$DIST_DIR/PageFine-Standalone.ipa"
+BUNDLE_ID="${BUNDLE_ID:-com.clearfolio.preview}"
+APP_NAME="${APP_NAME:-ClearFolio}"
+RAW_IPA="$BUILD_DIR/ClearFolio-RawHost.ipa"
+OUT_IPA="$DIST_DIR/ClearFolio-Standalone.ipa"
 
 mkdir -p "$BUILD_DIR" "$DIST_DIR"
 
@@ -19,7 +19,7 @@ SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
-APP_DIR="$WORK_DIR/Payload/PageFine.app"
+APP_DIR="$WORK_DIR/Payload/ClearFolio.app"
 mkdir -p "$APP_DIR"
 
 echo "Compiling standalone host app binary..."
@@ -31,7 +31,7 @@ xcrun --sdk iphoneos clang \
   -framework UIKit \
   -framework Foundation \
   "$ROOT_DIR/TestHost/main.m" \
-  -o "$APP_DIR/PageFine"
+  -o "$APP_DIR/ClearFolio"
 
 cat > "$APP_DIR/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -43,7 +43,7 @@ cat > "$APP_DIR/Info.plist" <<EOF
     <key>CFBundleDisplayName</key>
     <string>${APP_NAME}</string>
     <key>CFBundleExecutable</key>
-    <string>PageFine</string>
+    <string>ClearFolio</string>
     <key>CFBundleIdentifier</key>
     <string>${BUNDLE_ID}</string>
     <key>CFBundleInfoDictionaryVersion</key>
@@ -93,11 +93,11 @@ cat > "$APP_DIR/Info.plist" <<EOF
         </dict>
     </dict>
     <key>NSCameraUsageDescription</key>
-    <string>PageFine uses the camera to scan paper documents into PDFs.</string>
+    <string>ClearFolio uses the camera to scan paper documents into PDFs.</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>PageFine accesses your library to import images as PDFs.</string>
+    <string>ClearFolio accesses your library to import images as PDFs.</string>
     <key>NSPhotoLibraryAddUsageDescription</key>
-    <string>PageFine saves exported scans when requested.</string>
+    <string>ClearFolio saves exported scans when requested.</string>
 </dict>
 </plist>
 EOF
@@ -108,7 +108,7 @@ EOF
 )
 
 # Run the real injection pipeline against our clean standalone host IPA.
-DYLIB_PATH="$BUILD_DIR/PageFineCover.dylib" \
+DYLIB_PATH="$BUILD_DIR/ClearFolio.dylib" \
 APP_DISPLAY_NAME="$APP_NAME" \
 NEW_BUNDLE_ID="$BUNDLE_ID" \
 "$ROOT_DIR/Scripts/inject_ipa.sh" "$RAW_IPA" "$OUT_IPA"

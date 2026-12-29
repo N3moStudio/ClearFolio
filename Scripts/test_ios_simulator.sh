@@ -9,24 +9,24 @@ if [[ "$HOST_ARCH" != "arm64" && "$HOST_ARCH" != "x86_64" ]]; then
   HOST_ARCH="arm64"
 fi
 TARGET_TRIPLE="${HOST_ARCH}-apple-ios${MIN_IOS}-simulator"
-SIM_BUNDLE_ID="com.pagefine.simtest"
+SIM_BUNDLE_ID="com.clearfolio.simtest"
 
 mkdir -p "$BUILD_DIR"
 
-echo "Building PageFineCover.dylib for iOS Simulator ($TARGET_TRIPLE)..."
+echo "Building ClearFolio.dylib for iOS Simulator ($TARGET_TRIPLE)..."
 SDK_NAME=iphonesimulator \
 ARCH="$HOST_ARCH" \
 MIN_IOS="$MIN_IOS" \
-DYLIB_NAME="PageFineCoverSim.dylib" \
+DYLIB_NAME="ClearFolioSim.dylib" \
 BUILD_DIR="$BUILD_DIR" \
 "$ROOT_DIR/Scripts/build_dylib.sh"
 
 SDK_PATH="$(xcrun --sdk iphonesimulator --show-sdk-path)"
-SIM_APP="$BUILD_DIR/PageFineSim.app"
+SIM_APP="$BUILD_DIR/ClearFolioSim.app"
 rm -rf "$SIM_APP"
 mkdir -p "$SIM_APP/Frameworks"
 
-cp -f "$BUILD_DIR/PageFineCoverSim.dylib" "$SIM_APP/Frameworks/PageFineCoverSim.dylib"
+cp -f "$BUILD_DIR/ClearFolioSim.dylib" "$SIM_APP/Frameworks/ClearFolioSim.dylib"
 
 echo "Compiling simulator test host app..."
 xcrun --sdk iphonesimulator clang \
@@ -37,7 +37,7 @@ xcrun --sdk iphonesimulator clang \
   -framework UIKit \
   -framework Foundation \
   "$ROOT_DIR/TestHost/main.m" \
-  -o "$SIM_APP/PageFineSim"
+  -o "$SIM_APP/ClearFolioSim"
 
 # Build insert_dylib to verify real LC_LOAD_DYLIB injection on simulator too.
 WORK_DIR="$(mktemp -d)"
@@ -51,7 +51,7 @@ else
 fi
 
 "$INSERT_DYLIB_BIN" --all-yes --inplace --strip-codesig \
-  "@executable_path/Frameworks/PageFineCoverSim.dylib" "$SIM_APP/PageFineSim"
+  "@executable_path/Frameworks/ClearFolioSim.dylib" "$SIM_APP/ClearFolioSim"
 
 cat > "$SIM_APP/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -61,15 +61,15 @@ cat > "$SIM_APP/Info.plist" <<EOF
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>
-    <string>PageFine</string>
+    <string>ClearFolio</string>
     <key>CFBundleExecutable</key>
-    <string>PageFineSim</string>
+    <string>ClearFolioSim</string>
     <key>CFBundleIdentifier</key>
     <string>${SIM_BUNDLE_ID}</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>PageFine</string>
+    <string>ClearFolio</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -102,12 +102,12 @@ cat > "$SIM_APP/Info.plist" <<EOF
         </dict>
     </dict>
     <key>NSCameraUsageDescription</key>
-    <string>PageFine uses the camera to scan paper documents into PDFs.</string>
+    <string>ClearFolio uses the camera to scan paper documents into PDFs.</string>
 </dict>
 </plist>
 EOF
 
-codesign --force --sign - "$SIM_APP/Frameworks/PageFineCoverSim.dylib"
+codesign --force --sign - "$SIM_APP/Frameworks/ClearFolioSim.dylib"
 codesign --force --sign - "$SIM_APP"
 
 # Pick an available iPhone Simulator.
@@ -143,7 +143,7 @@ if ! ps -p "$APP_PID" >/dev/null 2>&1; then
 fi
 
 echo "App PID $APP_PID is running cleanly. Capturing screenshot..."
-xcrun simctl io "$SIM_UDID" screenshot "$BUILD_DIR/simulator-pagefine.png"
+xcrun simctl io "$SIM_UDID" screenshot "$BUILD_DIR/simulator-clearfolio.png"
 
 # Also verify the app survives backgrounding/re-activation without crashing.
 xcrun simctl launch "$SIM_UDID" com.apple.Preferences || true

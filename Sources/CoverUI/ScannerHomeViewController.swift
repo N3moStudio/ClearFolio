@@ -79,7 +79,7 @@ final class ScannerHomeViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "PageFine"
+        title = "ClearFolio"
         view.backgroundColor = .systemGroupedBackground
 
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "ScanCell")

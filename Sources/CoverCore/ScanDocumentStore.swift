@@ -41,7 +41,7 @@ public final class ScanDocumentStore {
         } else {
             let docs = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
                 ?? fileManager.temporaryDirectory
-            self.baseDirectory = docs.appendingPathComponent("PageFineScans", isDirectory: true)
+            self.baseDirectory = docs.appendingPathComponent("ClearFolioScans", isDirectory: true)
         }
         self.metadataURL = self.baseDirectory.appendingPathComponent("index.json")
         ensureDirectoryExists()

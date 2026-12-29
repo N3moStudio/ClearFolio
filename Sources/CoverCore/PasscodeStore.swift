@@ -14,7 +14,7 @@ public protocol SecretStorage {
 public final class KeychainSecretStorage: SecretStorage {
     private let service: String
 
-    public init(service: String = "com.pagefine.cover.auth") {
+    public init(service: String = "com.clearfolio.cover.auth") {
         self.service = service
     }
 
@@ -75,7 +75,7 @@ public final class PasscodeStore {
     public let minimumLength = 4
 
     #if canImport(Security)
-    public convenience init(service: String = "com.pagefine.cover.auth") {
+    public convenience init(service: String = "com.clearfolio.cover.auth") {
         self.init(storage: KeychainSecretStorage(service: service))
     }
     #endif

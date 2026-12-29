@@ -81,7 +81,7 @@ final class SettingsViewController: UITableViewController {
             content.image = UIImage(systemName: "doc.text.viewfinder")
             cell.selectionStyle = .none
         case .about:
-            content.text = "About PageFine"
+            content.text = "About ClearFolio"
             content.image = UIImage(systemName: "info.circle")
             cell.accessoryType = .disclosureIndicator
             cell.selectionStyle = .default
@@ -110,7 +110,7 @@ final class SettingsViewController: UITableViewController {
     private func confirmClearAllScans() {
         let alert = UIAlertController(
             title: "Clear All Scans?",
-            message: "This permanently removes all saved PDFs from PageFine.",
+            message: "This permanently removes all saved PDFs from ClearFolio.",
             preferredStyle: .alert
         )
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))

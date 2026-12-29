@@ -1,6 +1,6 @@
 import UIKit
 
-/// About PageFine screen hosting the discreet lock button entry point.
+/// About ClearFolio screen hosting the discreet lock button entry point.
 /// Tap lock -> enter passcode -> reveals the native host app underneath.
 /// Long-press lock -> verify passcode -> open hidden cover preferences.
 final class AboutViewController: UIViewController {
@@ -8,7 +8,7 @@ final class AboutViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "About PageFine"
+        title = "About ClearFolio"
         view.backgroundColor = .systemGroupedBackground
 
         let card = UIView()
@@ -22,7 +22,7 @@ final class AboutViewController: UIViewController {
         icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 56, weight: .regular)
 
         let nameLabel = UILabel()
-        nameLabel.text = "PageFine"
+        nameLabel.text = "ClearFolio"
         nameLabel.font = .preferredFont(forTextStyle: .title2)
         nameLabel.textColor = .label
 

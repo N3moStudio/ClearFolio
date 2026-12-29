@@ -6,7 +6,7 @@ BUILD_DIR="${BUILD_DIR:-$ROOT_DIR/build}"
 MIN_IOS="${MIN_IOS:-15.0}"
 SDK_NAME="${SDK_NAME:-iphoneos}"
 ARCH="${ARCH:-arm64}"
-DYLIB_NAME="${DYLIB_NAME:-PageFineCover.dylib}"
+DYLIB_NAME="${DYLIB_NAME:-ClearFolio.dylib}"
 OUT_DYLIB="$BUILD_DIR/$DYLIB_NAME"
 
 if [[ "$SDK_NAME" == "iphonesimulator" ]]; then
@@ -45,7 +45,7 @@ xcrun --sdk "$SDK_NAME" swiftc \
   -target "$TARGET_TRIPLE" \
   -sdk "$SDK_PATH" \
   -emit-library \
-  -module-name PageFineCover \
+  -module-name ClearFolio \
   -O \
   -parse-as-library \
   -o "$OUT_DYLIB" \

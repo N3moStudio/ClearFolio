@@ -25,7 +25,7 @@
     titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
 
     UILabel *subtitleLabel = [[UILabel alloc] init];
-    subtitleLabel.text = @"Unlocked through PageFineCover";
+    subtitleLabel.text = @"Unlocked through ClearFolio";
     subtitleLabel.textColor = [UIColor colorWithWhite:0.82 alpha:1.0];
     subtitleLabel.font = [UIFont systemFontOfSize:16 weight:UIFontWeightRegular];
     subtitleLabel.textAlignment = NSTextAlignmentCenter;

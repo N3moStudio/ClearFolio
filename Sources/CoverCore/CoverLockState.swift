@@ -138,7 +138,7 @@ public final class CoverLockState {
 /// Simple UserDefaults-backed persistence for CoverSettings.
 public final class CoverSettingsStore {
     private let defaults: UserDefaults
-    private let key = "com.pagefine.cover.settings.v1"
+    private let key = "com.clearfolio.cover.settings.v1"
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults

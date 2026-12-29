@@ -97,7 +97,7 @@ final class CoverCoreTests: XCTestCase {
 
     func testScanDocumentStoreCRUD() throws {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("PageFineTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("ClearFolioTests-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
         let store = ScanDocumentStore(baseDirectory: tempDir)

@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "PageFineCover",
+    name: "ClearFolio",
     platforms: [
         .iOS(.v15),
         .macOS(.v13)

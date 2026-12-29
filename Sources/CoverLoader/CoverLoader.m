@@ -5,7 +5,7 @@
 extern void CoverShell_Bootstrap(void);
 extern void CoverShell_HandleShake(void);
 
-@implementation UIWindow (PageFineCoverShake)
+@implementation UIWindow (ClearFolioShake)
 
 + (void)pf_installShakeSwizzle {
     static dispatch_once_t onceToken;
@@ -28,7 +28,7 @@ extern void CoverShell_HandleShake(void);
 @end
 
 __attribute__((constructor, used))
-static void PageFineCoverInit(void) {
+static void ClearFolioInit(void) {
     [UIWindow pf_installShakeSwizzle];
 
     [[NSNotificationCenter defaultCenter]

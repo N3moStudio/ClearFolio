@@ -18,7 +18,7 @@ public func coverShellHandleShake() {
     }
 }
 
-/// Manages the PageFine decoy window sitting above the host app (e.g., Instagram)
+/// Manages the ClearFolio decoy window sitting above the host app (e.g., Instagram)
 /// and coordinates locking, app-switcher masking, audio silencing, and quick re-lock.
 public final class CoverShellController {
     public static let shared = CoverShellController()
