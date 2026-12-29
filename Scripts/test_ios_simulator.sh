@@ -34,6 +34,7 @@ xcrun --sdk iphonesimulator clang \
   -isysroot "$SDK_PATH" \
   -fobjc-arc \
   -O2 \
+  -Wl,-headerpad_max_install_names \
   -framework UIKit \
   -framework Foundation \
   "$ROOT_DIR/TestHost/main.m" \
@@ -110,6 +111,20 @@ EOF
 codesign --force --sign - "$SIM_APP/Frameworks/ClearFolioSim.dylib"
 codesign --force --sign - "$SIM_APP"
 
+dump_diagnostics() {
+  local udid="$1"
+  echo "=== DiagnosticReports (newest ClearFolioSim reports) ==="
+  find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 2 -name '*ClearFolio*' -print 2>/dev/null | sort | tail -n 5 | while IFS= read -r rep; do
+    echo "--- $rep ---"
+    head -n 120 "$rep" || true
+  done
+  echo "=== Simulator unified log (last 2m) ==="
+  xcrun simctl spawn "$udid" log show --last 2m --style compact \
+    --predicate 'process == "ClearFolioSim" OR eventMessage CONTAINS "ClearFolioSim" OR eventMessage CONTAINS "ClearFolio"' \
+    2>/dev/null | tail -n 120 || true
+  xcrun simctl io "$udid" screenshot "$BUILD_DIR/simulator-failure.png" 2>/dev/null || true
+}
+
 # Pick an available iPhone Simulator.
 SIM_UDID="$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
@@ -136,23 +151,26 @@ APP_PID="$(echo "$LAUNCH_OUT" | awk -F': ' '{print $2}' | tr -d '[:space:]')"
 
 sleep 4
 
-# Verify the process is still alive (did not crash on dyld load or overlay launch).
-if ! ps -p "$APP_PID" >/dev/null 2>&1; then
+if ! kill -0 "$APP_PID" >/dev/null 2>&1; then
   echo "ERROR: Simulator app PID $APP_PID exited prematurely!" >&2
+  dump_diagnostics "$SIM_UDID"
+  xcrun simctl shutdown "$SIM_UDID" || true
   exit 1
 fi
 
 echo "App PID $APP_PID is running cleanly. Capturing screenshot..."
 xcrun simctl io "$SIM_UDID" screenshot "$BUILD_DIR/simulator-clearfolio.png"
 
-# Also verify the app survives backgrounding/re-activation without crashing.
+# Verify the app survives backgrounding/re-activation without crashing.
 xcrun simctl launch "$SIM_UDID" com.apple.Preferences || true
 sleep 1
 xcrun simctl launch "$SIM_UDID" "$SIM_BUNDLE_ID" >/dev/null
 sleep 2
 
-if ! ps -p "$APP_PID" >/dev/null 2>&1; then
+if ! kill -0 "$APP_PID" >/dev/null 2>&1; then
   echo "ERROR: Simulator app PID $APP_PID crashed after background/resume!" >&2
+  dump_diagnostics "$SIM_UDID"
+  xcrun simctl shutdown "$SIM_UDID" || true
   exit 1
 fi
 

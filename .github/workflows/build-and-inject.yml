@@ -27,8 +27,8 @@ on:
         type: boolean
 
 jobs:
-  unit-and-build:
-    name: Unit Tests, Dylib & Standalone IPA
+  build-test-sim:
+    name: Unit Tests, IPA Build & iOS Simulator Test
     runs-on: macos-latest
 
     steps:
@@ -77,18 +77,8 @@ jobs:
           path: dist/ClearFolio-Patched.ipa
           retention-days: 3
 
-  simulator-test:
-    name: iOS Simulator Smoke Test
-    runs-on: macos-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
       - name: Run iOS Simulator launch & lifecycle test
-        run: |
-          chmod +x Scripts/*.sh
-          ./Scripts/test_ios_simulator.sh
+        run: ./Scripts/test_ios_simulator.sh
 
       - name: Upload Simulator screenshots
         if: always()

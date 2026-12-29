@@ -28,6 +28,7 @@ xcrun --sdk iphoneos clang \
   -isysroot "$SDK_PATH" \
   -fobjc-arc \
   -O2 \
+  -Wl,-headerpad_max_install_names \
   -framework UIKit \
   -framework Foundation \
   "$ROOT_DIR/TestHost/main.m" \
